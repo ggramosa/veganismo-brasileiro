@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Footer({ note }: { note?: string }) {
   return (
     <footer>
@@ -7,6 +9,9 @@ export default function Footer({ note }: { note?: string }) {
         o rótulo e o site oficial antes de comprar.
       </p>
       {note && <p>{note}</p>}
+      <p>
+        Faltou alguma marca ou tem uma ideia? <Link href="/sugerir">Envie uma sugestão</Link>.
+      </p>
     </footer>
   );
 }

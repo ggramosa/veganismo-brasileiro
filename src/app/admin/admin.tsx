@@ -14,6 +14,7 @@ type Suggestion = {
   note: string; contact: string | null; status: "pendente" | "aprovada" | "recusada";
   brandId: number | null; createdAt: string;
 };
+type Message = { id: number; message: string; contact: string | null; status: "nova" | "lida"; createdAt: string; readAt: string | null };
 type Draft = Omit<Brand, "id" | "updatedAt" | "veganSource"> & { veganSource: string };
 type Editing = { kind: "new" } | { kind: "brand"; id: number } | { kind: "approve"; suggestion: Suggestion };
 
@@ -76,7 +77,10 @@ function BrandForm({ title, initial, submitLabel, onSubmit, onCancel }: {
 }
 
 export default function Admin() {
-  const [tab, setTab] = useState<"sugestoes" | "marcas">("sugestoes");
+  const [tab, setTab] = useState<"sugestoes" | "mensagens" | "marcas">("sugestoes");
+  const [msgStatus, setMsgStatus] = useState<Message["status"]>("nova");
+  const [messages, setMessages] = useState<Message[] | null>(null);
+  const [unread, setUnread] = useState(0);
   const [status, setStatus] = useState<Suggestion["status"]>("pendente");
   const [brands, setBrands] = useState<Brand[] | null>(null);
   const [suggestions, setSuggestions] = useState<Suggestion[] | null>(null);
@@ -85,15 +89,19 @@ export default function Admin() {
   const [flash, setFlash] = useState("");
 
   const load = useCallback(async () => {
-    const [b, s, p] = await Promise.all([
+    const [b, s, p, m, u] = await Promise.all([
       api<Brand[]>("/api/admin/marcas"),
       api<Suggestion[]>(`/api/admin/sugestoes?status=${status}`),
       api<Suggestion[]>("/api/admin/sugestoes?status=pendente"),
+      api<Message[]>(`/api/admin/mensagens?status=${msgStatus}`),
+      api<Message[]>("/api/admin/mensagens?status=nova"),
     ]);
     if (b.ok) setBrands(b.data);
     if (s.ok) setSuggestions(s.data);
     if (p.ok) setPending(p.data.length);
-  }, [status]);
+    if (m.ok) setMessages(m.data);
+    if (u.ok) setUnread(u.data.length);
+  }, [status, msgStatus]);
   useEffect(() => { load(); }, [load]);
 
   const done = (text: string) => { setEditing(null); setFlash(text); load(); window.scrollTo({ top: 0 }); };
@@ -122,6 +130,19 @@ export default function Admin() {
     load();
   }
 
+  async function mark(m: Message, acao: "lida" | "nova") {
+    const r = await api(`/api/admin/mensagens/${m.id}`, { method: "PATCH", body: JSON.stringify({ acao }) });
+    setFlash(r.ok ? (acao === "lida" ? "Mensagem marcada como lida." : "Mensagem voltou para novas.") : r.error);
+    load();
+  }
+
+  async function removeMessage(m: Message) {
+    if (!confirm("Apagar esta mensagem? Isso não pode ser desfeito.")) return;
+    const r = await api(`/api/admin/mensagens/${m.id}`, { method: "DELETE" });
+    setFlash(r.ok ? "Mensagem apagada." : r.error);
+    load();
+  }
+
   async function remove(b: Brand) {
     if (!confirm(`Excluir “${b.name}” do guia? Isso não pode ser desfeito.`)) return;
     const r = await api(`/api/admin/marcas/${b.id}`, { method: "DELETE" });
@@ -146,10 +167,13 @@ export default function Admin() {
       {flash && <div className="notice" role="status" style={{ marginBottom: 20 }}>{flash}</div>}
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === "sugestoes"} onClick={() => setTab("sugestoes")}>
-          Sugestões {pending > 0 && <sup>{pending}</sup>}
+          Marcas sugeridas {pending > 0 && <sup>{pending}</sup>}
+        </button>
+        <button role="tab" aria-selected={tab === "mensagens"} onClick={() => setTab("mensagens")}>
+          Outras sugestões {unread > 0 && <sup>{unread}</sup>}
         </button>
         <button role="tab" aria-selected={tab === "marcas"} onClick={() => setTab("marcas")}>
-          Marcas {brands && <sup>{brands.length}</sup>}
+          Marcas no guia {brands && <sup>{brands.length}</sup>}
         </button>
       </div>
 
@@ -181,6 +205,35 @@ export default function Admin() {
                       <button className="btn ghost sm" onClick={() => review(s, "recusar")}>Recusar</button>
                     </>}
                     {s.status === "recusada" && <button className="btn ghost sm" onClick={() => review(s, "reabrir")}>Reabrir</button>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : tab === "mensagens" ? (
+        <section role="tabpanel">
+          <div className="bar">
+            <div className="checks" role="radiogroup" aria-label="Situação">
+              {(["nova", "lida"] as const).map((s) => (
+                <label key={s}><input type="radio" name="msgStatus" checked={msgStatus === s} onChange={() => setMsgStatus(s)} />
+                  {s === "nova" ? "Novas" : "Lidas"}</label>
+              ))}
+            </div>
+          </div>
+          {!messages ? <p>Carregando…</p> : messages.length === 0 ? <p className="empty">Nenhuma mensagem aqui.</p> : (
+            <ul className="list">
+              {messages.map((m) => (
+                <li key={m.id} className="item">
+                  <div>
+                    <p className="msg">{m.message}</p>
+                    <p className="meta">Enviada em {date(m.createdAt)}{m.contact ? ` por ${m.contact}` : ""}</p>
+                  </div>
+                  <div className="acts">
+                    {m.status === "nova"
+                      ? <button className="btn sm" onClick={() => mark(m, "lida")}>Marcar como lida</button>
+                      : <button className="btn ghost sm" onClick={() => mark(m, "nova")}>Marcar como nova</button>}
+                    <button className="btn ghost sm" onClick={() => removeMessage(m)}>Apagar</button>
                   </div>
                 </li>
               ))}

@@ -15,6 +15,13 @@
       "when": 1797532104202,
       "tag": "0001_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797544101523,
+      "tag": "0002_mensagens",
+      "breakpoints": true
     }
   ]
 }

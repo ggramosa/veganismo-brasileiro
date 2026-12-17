@@ -22,8 +22,8 @@ export default function Header({ current = "guia", children }: Props) {
             ) : (
               <Link href="/">Voltar ao guia</Link>
             )}
-            <Link href="/sugerir" aria-current={current === "sugerir" ? "page" : undefined}>
-              Sugerir marca
+            <Link href="/sugerir" className="pill" aria-current={current === "sugerir" ? "page" : undefined}>
+              Enviar sugestão
             </Link>
           </>
         )}

@@ -89,3 +89,16 @@ export function parseSuggestion(body: Record<string, unknown>): Result<Suggestio
   if (Object.keys(e).length) return { ok: false, errors: e };
   return { ok: true, data: { name, url: url!, products: prods!, veganSource, note, contact } };
 }
+
+export type MessageInput = { message: string; contact: string | null };
+
+export function parseMessage(body: Record<string, unknown>): Result<MessageInput> {
+  const e: Errors = {};
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  const contact = str(body.contact) || null;
+  if (message.length < 5) e.message = "Escreva sua sugestão.";
+  else if (message.length > 2000) e.message = "Use até 2000 caracteres.";
+  if (contact && contact.length > 120) e.contact = "Use até 120 caracteres.";
+  if (Object.keys(e).length) return { ok: false, errors: e };
+  return { ok: true, data: { message, contact } };
+}

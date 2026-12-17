@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
 import Footer from "../footer";
 import Header from "../header";
-import SuggestForm from "./form";
+import Choose from "./choose";
 
-export const metadata: Metadata = { title: "Sugerir marca" };
+export const metadata: Metadata = { title: "Sugestões" };
 
-export default function Sugerir() {
+type Props = { searchParams: Promise<{ tipo?: string }> };
+
+export default async function Sugerir({ searchParams }: Props) {
+  const { tipo } = await searchParams;
   return (
     <>
       <Header current="sugerir" />
       <main className="page">
-        <h1 className="d">Sugerir marca</h1>
-        <p className="lead">
-          Conhece uma marca brasileira em que <strong>todos</strong> os produtos são veganos? Conte pra gente.
-          Cada sugestão é conferida no site oficial da marca antes de entrar no guia.
-        </p>
-        <SuggestForm />
+        <h1 className="d">Sugestões</h1>
+        <Choose initial={tipo === "geral" ? "geral" : "marca"} />
       </main>
       <Footer />
     </>

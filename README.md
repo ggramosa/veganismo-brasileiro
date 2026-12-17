@@ -36,13 +36,14 @@ A primeira versão era uma página única em HTML, com as marcas escritas no có
 - **Busca por produto ou por marca**, com sinônimos (rímel = máscara de cílios) e sem diferenciar acentos ("rimel" funciona).
 - **Índice de produtos** clicável, mostrando quantas marcas fazem cada item.
 - **Ilustrações dos produtos** em SVG feitas à mão no código, coloridas com a paleta de cada marca.
-- **Formulário de sugestão** de marcas, com validação, proteção contra robôs (campo isca) e limite de envios por hora.
+- **Área de sugestões** com dois formulários: sugerir uma marca ou mandar outra sugestão para o site (ideia, correção, elogio). Ambos com validação, proteção contra robôs (campo isca) e limite de envios por hora.
 - **Layout responsivo**, pensado primeiro para o celular, com visual editorial em tons pastel.
 
 **Para a curadoria (painel `/admin`)**
 
 - Login sem senha, por **link mágico** do Supabase Auth; o link só é enviado para os e-mails autorizados.
-- **Fila de moderação**: cada sugestão pode ser revisada, completada e aprovada (vira marca publicada) ou recusada.
+- **Fila de moderação**: cada sugestão de marca pode ser revisada, completada e aprovada (vira marca publicada) ou recusada.
+- **Caixa de outras sugestões** no painel, com novas e lidas.
 - **Cadastro, edição, ocultação e exclusão** de marcas, com link para a fonte que comprova que a marca é 100% vegana.
 - A página inicial é estática e **é regerada na hora** em que o painel altera alguma marca.
 
@@ -51,14 +52,14 @@ A primeira versão era uma página única em HTML, com as marcas escritas no có
 ```
 Navegador ──► Next.js na Vercel
                ├─ /              página estática (ISR), regerada quando o painel muda algo
-               ├─ /sugerir       formulário público ──► POST /api/sugestoes
+               ├─ /sugerir       formulários públicos ──► POST /api/sugestoes e /api/mensagens
                ├─ /admin         painel (React) ──► /api/admin/*  (exige login)
                ├─ /api/*         rotas de API (Route Handlers)
                └─ proxy.ts       renova a sessão do Supabase e barra quem não é admin
                        │
                        ├─► Supabase Auth  (login do painel)
                        └─► Supabase Postgres via Drizzle ORM
-                              tabelas: brands, suggestions (RLS ligado)
+                              tabelas: brands, suggestions, messages (RLS ligado)
 ```
 
 Decisões que valem comentar:
@@ -78,6 +79,7 @@ Decisões que valem comentar:
 | `GET` | `/api/marcas?produto=batom` | Filtra por tipo de produto |
 | `GET` | `/api/produtos` | Tipos de produto, sinônimos e quantas marcas fazem cada um |
 | `POST` | `/api/sugestoes` | Envia uma sugestão de marca para moderação |
+| `POST` | `/api/mensagens` | Envia uma sugestão geral sobre o site |
 
 Exemplo de resposta de `GET /api/marcas?q=rímel`:
 
@@ -99,7 +101,7 @@ Exemplo de resposta de `GET /api/marcas?q=rímel`:
 }
 ```
 
-As rotas em `/api/admin/*` (marcas e moderação de sugestões) exigem login.
+As rotas em `/api/admin/*` (marcas, moderação de sugestões e caixa de mensagens) exigem login.
 
 ## Critério de curadoria
 

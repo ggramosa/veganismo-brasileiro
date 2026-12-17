@@ -15,9 +15,15 @@ export default async function Home() {
     <>
       <Header />
       <Catalog brands={brands} />
-      <section className="cta">
-        <p>Conhece uma marca brasileira 100% vegana que não está aqui?</p>
-        <Link href="/sugerir">Sugerir uma marca →</Link>
+      <section className="cta" id="sugestoes">
+        <div>
+          <h2 className="d">Sua sugestão é bem-vinda</h2>
+          <p>Conhece uma marca brasileira 100% vegana que não está aqui, ou tem uma ideia para o guia?</p>
+        </div>
+        <div className="row2">
+          <Link href="/sugerir" className="btn">Sugerir uma marca</Link>
+          <Link href="/sugerir?tipo=geral" className="btn ghost">Outra sugestão</Link>
+        </div>
       </section>
       <Footer note={`${brands.length} marcas · atualizado em ${month}`} />
     </>
