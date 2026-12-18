@@ -1,9 +1,8 @@
-// Aplica as migrações do Drizzle e, se o banco estiver vazio, cadastra as marcas iniciais.
+// Aplica as migrações do Drizzle (as marcas iniciais entram pela migração 0003_catalogo).
 // Roda antes do build na Vercel (npm run build) e pode ser rodado à mão: npm run db:migrate
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
-import { SEED } from "./seed-data.mjs";
 
 // Migrações usam a conexão direta (sem pooler) quando ela existe.
 const raw =
@@ -19,15 +18,7 @@ const sql = postgres(u.toString(), { max: 1, prepare: false, onnotice: () => {} 
 try {
   await migrate(drizzle(sql), { migrationsFolder: "drizzle" });
   const [{ n }] = await sql`select count(*)::int as n from brands`;
-  if (n === 0) {
-    for (const b of SEED) {
-      await sql`insert into brands (name, url, description, aliases, products)
-                values (${b.name}, ${b.url}, ${b.description}, ${b.aliases}, ${b.products})`;
-    }
-    console.log(`Banco iniciado com ${SEED.length} marcas.`);
-  } else {
-    console.log(`Migrações em dia (${n} marcas no banco).`);
-  }
+  console.log(`Migrações em dia (${n} marcas no banco).`);
 } finally {
   await sql.end();
 }

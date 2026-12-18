@@ -1,0 +1,18 @@
+-- Catálogo: as 9 marcas da primeira versão e mais 5 marcas conferidas no site oficial de cada uma.
+-- ON CONFLICT mantém intactas as marcas que já existem (e qualquer edição feita no painel).
+INSERT INTO "brands" ("name", "url", "description", "aliases", "products", "vegan_source") VALUES
+  ('Vizzela', 'https://www.vizzela.com.br', 'Maquiagem e skincare veganos e cruelty-free, de Minas Gerais.', 'vizela', ARRAY['rimel','delineador','lapis','sombra','sobrancelha','base','corretivo','po','blush','iluminador','bronzer','primer','fixador','batom','gloss','demaquilante','hidratante','serum','protetor']::text[], NULL),
+  ('Twoone Onetwo', 'https://www.twooneonetwo.com.br', 'Make e cuidados com o cabelo, linha vegana.', 'two one one two 2112', ARRAY['rimel','sombra','sobrancelha','base','corretivo','po','blush','iluminador','bronzer','primer','batom','gloss','shampoo','condicionador','capilar','finalizador']::text[], NULL),
+  ('Simple Organic', 'https://www.simpleorganic.com.br', 'Beleza limpa e vegana: skincare, make e cabelo.', 'simple', ARRAY['rimel','base','corretivo','blush','iluminador','batom','gloss','limpeza','hidratante','serum','protetor','desodorante','shampoo','condicionador']::text[], NULL),
+  ('Baims', 'https://www.baims.com.br', 'Maquiagem natural e vegana com embalagens de bambu.', '', ARRAY['rimel','base','corretivo','po','blush','batom','sombra','hidratante']::text[], NULL),
+  ('Bioart', 'https://www.bioart.eco.br', 'Cosméticos naturais veganos e maquiagem mineral.', 'bio art', ARRAY['base','po','blush','batom','limpeza','hidratante','serum']::text[], NULL),
+  ('Sallve', 'https://www.sallve.com.br', 'Skincare e cabelo veganos com fórmulas simples.', 'salve', ARRAY['limpeza','hidratante','serum','protetor','desodorante','shampoo','condicionador']::text[], NULL),
+  ('Creamy', 'https://www.creamy.com.br', 'Skincare de ativos, vegano.', '', ARRAY['serum','hidratante','limpeza','protetor']::text[], NULL),
+  ('Lola Cosmetics', 'https://www.lolacosmetics.com.br', 'Cuidados com o cabelo e o corpo, veganos.', 'lola', ARRAY['shampoo','condicionador','capilar','finalizador','hidratante','sabonete']::text[], NULL),
+  ('Surya Brasil', 'https://www.suryabrasil.com', 'Coloração à base de henna e cuidados naturais veganos.', 'surya', ARRAY['coloracao','shampoo','condicionador','capilar','sabonete']::text[], NULL),
+  ('Skala', 'https://skalabrasil.com', 'Cuidados para cabelo e corpo a preço acessível, com toda a linha vegana.', 'skala brasil', ARRAY['shampoo','condicionador','capilar','finalizador','hidratante']::text[], 'https://skalabrasil.com/en/about-us/'),
+  ('Amokarité', 'https://amokarite.com.br', 'Maquiagem natural e vegana feita em Minas Gerais.', 'amo karite', ARRAY['base','corretivo','po','iluminador','rimel','delineador','batom','gloss','desodorante','shampoo','hidratante']::text[], 'https://amokarite.com.br/quem-somos/'),
+  ('Unevie', 'https://www.unevie.com.br', 'Saboaria e cosméticos veganos feitos à mão, de São Paulo.', 'une vie', ARRAY['sabonete','hidratante','limpeza','shampoo','condicionador','desodorante']::text[], 'https://www.unevie.com.br'),
+  ('Arte dos Aromas', 'https://www.artedosaromas.com.br', 'Cosméticos naturais, orgânicos e veganos para rosto, corpo e cabelo.', 'arte aromas', ARRAY['hidratante','limpeza','serum','desodorante','sabonete','shampoo','condicionador','finalizador']::text[], 'https://www.artedosaromas.com.br'),
+  ('Ahoaloe', 'https://www.ahoaloe.com.br', 'Cosméticos naturais e veganos com aloe vera orgânica de cultivo próprio.', 'aho aloe', ARRAY['limpeza','hidratante','shampoo','condicionador','finalizador','sabonete','desodorante']::text[], 'https://www.ahoaloe.com.br')
+ON CONFLICT ("name") DO NOTHING;

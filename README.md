@@ -19,6 +19,14 @@
   <a href="https://veganismo-brasileiro.vercel.app/api/marcas">Ver a API</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/ggramosa/veganismo-brasileiro/actions/workflows/testes.yml"><img alt="Testes" src="https://github.com/ggramosa/veganismo-brasileiro/actions/workflows/testes.yml/badge.svg"></a>
+</p>
+
+<p align="center">
+  <img src="docs/site.webp" alt="Página inicial no computador, com a busca por rímel, e o resultado da busca por batom no celular" width="900">
+</p>
+
 ---
 
 ## Sobre o projeto
@@ -46,6 +54,12 @@ A primeira versão era uma página única em HTML, com as marcas escritas no có
 - **Caixa de outras sugestões** no painel, com novas e lidas.
 - **Cadastro, edição, ocultação e exclusão** de marcas, com link para a fonte que comprova que a marca é 100% vegana.
 - A página inicial é estática e **é regerada na hora** em que o painel altera alguma marca.
+
+## Painel de curadoria
+
+<p align="center">
+  <img src="docs/painel.webp" alt="Painel de curadoria com a fila de marcas sugeridas pelo público" width="900">
+</p>
 
 ## Arquitetura
 
@@ -107,7 +121,7 @@ As rotas em `/api/admin/*` (marcas, moderação de sugestões e caixa de mensage
 
 Só entram marcas que afirmam, no próprio site, que **todos** os seus produtos são veganos. Marcas apenas *cruelty-free*, ou com somente algumas linhas veganas, ficam de fora. Toda sugestão do público é conferida antes de ser publicada.
 
-Marcas listadas na estreia do banco: Vizzela, Twoone Onetwo, Simple Organic, Baims, Bioart, Sallve, Creamy, Lola Cosmetics e Surya Brasil.
+Marcas no catálogo inicial (14): Vizzela, Twoone Onetwo, Simple Organic, Baims, Bioart, Sallve, Creamy, Lola Cosmetics, Surya Brasil, Skala, Amokarité, Unevie, Arte dos Aromas e Ahoaloe. As cinco últimas entraram com o link da página oficial que comprova o critério, guardado no campo "fonte vegana".
 
 > As linhas das marcas mudam com o tempo. Confira sempre o rótulo e o site oficial antes de comprar.
 
@@ -121,6 +135,7 @@ Marcas listadas na estreia do banco: Vizzela, Twoone Onetwo, Simple Organic, Bai
 | ORM e migrações | Drizzle ORM e Drizzle Kit |
 | Autenticação | Supabase Auth (`@supabase/ssr`) |
 | Estilo | CSS puro, com `clamp()`, Grid e Flexbox |
+| Testes | Vitest e GitHub Actions |
 | Fontes | Archivo e Source Serif 4 (Google Fonts) |
 | Hospedagem | Vercel |
 
@@ -138,8 +153,10 @@ src/
   lib/validate.ts            validação dos dados recebidos
   lib/supabase/              clientes do Supabase e regra de quem é admin
   proxy.ts                   proteção do painel
-drizzle/                     migrações SQL
-scripts/migrate.mjs          aplica as migrações e cadastra as marcas iniciais
+drizzle/                     migrações SQL (a 0003 cadastra o catálogo inicial)
+scripts/migrate.mjs          aplica as migrações antes do build
+tests/                       testes automatizados (Vitest)
+.github/workflows/           roda tipos e testes a cada push
 ```
 
 ## Como rodar localmente
@@ -169,12 +186,22 @@ O site abre em `http://localhost:3000`. Para entrar no painel, coloque seu e-mai
 
 Na Vercel, a integração oficial com o Supabase preenche as variáveis do banco e do Supabase sozinha. O `npm run build` aplica as migrações antes de gerar o site.
 
+## Testes
+
+```bash
+npm test             # Vitest: busca, sinônimos, acentos, validação e a migração do catálogo
+npm run typecheck    # TypeScript sem gerar arquivos
+```
+
+Os testes rodam no GitHub Actions a cada push na `main`.
+
 ## Próximos passos
 
 - [ ] Filtro por categoria (maquiagem, skincare, cabelo)
 - [ ] Indicação de faixa de preço
 - [ ] Aviso por e-mail quando chegar uma sugestão nova
-- [ ] Testes automatizados da busca e da API
+- [x] Testes automatizados da busca e da validação
+- [ ] Testes de ponta a ponta das rotas da API
 
 ## Autora
 
