@@ -82,7 +82,7 @@ Decisões que valem comentar:
 - **Tipos de produto no código, marcas no banco**: os tipos e seus sinônimos mudam raramente e estão ligados às ilustrações; as marcas mudam sempre e são editadas pelo painel.
 - **Defesa em camadas no admin**: o `proxy.ts` bloqueia as rotas, e cada rota da API confere a sessão de novo antes de mexer no banco.
 - **RLS sem políticas**: o app fala com o banco só pelo servidor. Ligar o Row Level Security fecha as tabelas para a API REST pública do Supabase.
-- **Consulta diária ao banco**: o plano gratuito do Supabase pausa projetos sem uso por cerca de uma semana. Um cron da Vercel (`vercel.json`) chama `/api/marcas` uma vez por dia para evitar a pausa.
+- **Consulta diária ao banco**: o plano gratuito do Supabase pausa projetos sem uso por cerca de uma semana. Um cron da Vercel (`vercel.json`) chama `/api/marcas` uma vez por dia para evitar a pausa. Se ele pausar mesmo assim, é só reativar em **Resume project**, no painel do Supabase.
 - **Privacidade nas sugestões**: o IP de quem envia não é guardado, só um hash dele, usado para limitar envios repetidos.
 
 ## API pública
